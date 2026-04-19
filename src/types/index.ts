@@ -19,6 +19,7 @@ export type FieldType =
   | 'slider'
   | 'rate'
   | 'color'
+  | 'array'
 
 // ========== 表达式类型 ==========
 export interface Expression {
@@ -105,6 +106,11 @@ export interface FieldSchema {
 
   // 栅格
   span?: number
+
+  // 数组类型
+  itemSchema?: FormSchema
+  maxItems?: number
+  minItems?: number
 }
 
 // ========== 表单 Schema ==========

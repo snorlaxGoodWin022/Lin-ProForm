@@ -4,11 +4,11 @@
     <p class="demo-desc">内置搜索表单组件，支持折叠展开、搜索重置、Enter 键搜索等常用功能。</p>
 
     <div class="demo-steps">
-      <h3>使用步骤</h3>
+      <h3>验证步骤</h3>
       <el-steps direction="vertical" :active="3">
-        <el-step title="定义 SearchSchema" description="创建 SearchSchema 配置，设置 fields 字段列表和 collapse 折叠参数" />
-        <el-step title="配置折叠" description="设置 collapse: true 和 collapseRows 控制默认显示几行，超出部分折叠" />
-        <el-step title="监听事件" description="监听 search 事件获取搜索参数，监听 reset 事件处理重置逻辑" />
+        <el-step title="折叠与展开" description="默认只显示 1 行字段，点击展开按钮查看更多搜索条件" />
+        <el-step title="执行搜索" description="填写搜索条件后点击搜索，下方展示搜索参数" />
+        <el-step title="重置表单" description="点击重置按钮，所有字段清空，搜索参数区域消失" />
       </el-steps>
     </div>
 

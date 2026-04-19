@@ -13,6 +13,7 @@
       <template v-for="field in visibleFields" :key="field.name">
         <el-col :span="field.span || (schema.inline ? undefined : 24)">
           <FormField
+            ref="formFieldRefs"
             v-show="isFieldVisible(field)"
             :field="field"
             v-model="formData[field.name]"
@@ -43,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { watch, toRef } from 'vue'
+import { watch, toRef,ref} from 'vue'
 import type { FormSchema } from '../../types'
 import { useForm } from '../../hooks/useForm'
 import FormField from './FormField.vue'
@@ -89,6 +90,8 @@ const {
   getValues,
 } = useForm(schemaRef, { ...props.initialValues, ...props.modelValue })
 
+const formFieldRefs = ref<any[]>([])
+
 // 监听外部 modelValue 变化
 watch(
   () => props.modelValue,
@@ -115,10 +118,21 @@ function handleFieldChange(fieldName: string, value: any) {
   // 触发依赖更新已经在 useForm 中处理
 }
 
+// 校验子表单
+async function validateSubForms(): Promise<boolean> {
+  const results = await Promise.all(
+    formFieldRefs.value.map((f) => f?.validateSubForm?.() ?? Promise.resolve(true))
+  )
+  return results.every(Boolean)
+}
+
 // 提交
 async function handleSubmit() {
-  const valid = await validate()
-  if (valid) {
+  const [formValid, subValid] = await Promise.all([
+    validate(),
+    validateSubForms(),
+  ])
+  if (formValid && subValid) {
     emit('submit', getValues())
   }
 }
@@ -131,7 +145,13 @@ function handleReset() {
 
 // 暴露方法
 defineExpose({
-  validate,
+  validate: async () => {
+    const [formValid, subValid] = await Promise.all([
+      validate(),
+      validateSubForms(),
+    ])
+    return formValid && subValid
+  },
   resetFields,
   getValues,
   setValues,

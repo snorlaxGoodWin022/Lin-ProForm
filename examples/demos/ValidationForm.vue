@@ -4,11 +4,11 @@
     <p class="demo-desc">内置 7 种预设规则，支持自定义校验函数、跨字段校验和异步校验。</p>
 
     <div class="demo-steps">
-      <h3>使用步骤</h3>
+      <h3>验证步骤</h3>
       <el-steps direction="vertical" :active="3">
-        <el-step title="使用预设规则" description="在 rules 数组中使用字符串引用预设规则，如 'required'、'email'、'phone'、'idCard'" />
-        <el-step title="自定义 validator" description="编写 validator 函数，接收 (value, formData) 参数，返回 boolean 或 string 错误信息" />
-        <el-step title="跨字段校验" description="通过 formData 参数访问其他字段值，实现如密码确认、条件必填等跨字段校验" />
+        <el-step title="长度校验" description="密码输入少于 6 位或超过 20 位，会提示长度限制" />
+        <el-step title="跨字段校验" description="确认密码与密码输入不一致时，会提示两次密码输入不一致" />
+        <el-step title="自定义校验" description="不勾选用户协议直接提交，会提示请勾选用户协议" />
       </el-steps>
     </div>
 

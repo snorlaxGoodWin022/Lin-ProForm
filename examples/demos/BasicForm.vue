@@ -4,11 +4,11 @@
     <p class="demo-desc">通过 JSON Schema 配置快速生成表单，支持 15+ 种控件类型。</p>
 
     <div class="demo-steps">
-      <h3>使用步骤</h3>
+      <h3>验证步骤</h3>
       <el-steps direction="vertical" :active="3">
-        <el-step title="定义 Schema" description="创建 FormSchema 对象，配置 fields 数组，每个字段指定 name、type、label 等属性" />
-        <el-step title="传入组件" description="将 schema 作为 prop 传给 ProForm 组件，组件自动解析并渲染表单" />
-        <el-step title="监听事件" description="监听 submit 事件获取表单数据，监听 reset 事件处理重置逻辑" />
+        <el-step title="体验多种控件" description="表单包含 input、password、number、select、radio、checkbox、switch、date、textarea 等控件，逐一填写体验" />
+        <el-step title="校验必填项" description="用户名和密码为必填，直接点击提交会触发校验提示" />
+        <el-step title="提交与重置" description="填写完成后点击提交查看数据，点击重置清空所有字段" />
       </el-steps>
     </div>
 

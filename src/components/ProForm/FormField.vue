@@ -1,5 +1,16 @@
 <template>
+  <!-- 数组字段不包裹 el-form-item，子表单有自己的 el-form -->
+  <ArrayField
+    v-if="field.type === 'array'"
+    ref="arrayFieldRef"
+    :field="field"
+    :model-value="modelValue"
+    :disabled="disabled"
+    @update:model-value="handleArrayUpdate"
+  />
+
   <el-form-item
+    v-else
     :label="field.label"
     :prop="field.name"
     :rules="rules"
@@ -262,6 +273,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import type { FieldSchema, SelectOption, ValidationRule } from '../../types'
 import { parseRules } from '../../utils/rules'
+import ArrayField from './ArrayField.vue'
 
 const props = defineProps<{
   field: FieldSchema
@@ -281,8 +293,9 @@ const localValue = ref(props.modelValue)
 // 选项列表
 const options = ref<SelectOption[]>(props.field.options || [])
 
-// 计算校验规则
+// 计算校验规则（数组字段不使用）
 const rules = computed(() => {
+  if (props.field.type === 'array') return []
   if (!props.field.rules) return []
   return parseRules(props.field.rules, props.field.label)
 })
@@ -309,6 +322,13 @@ function handleChange(value: any) {
   emit('change', value)
 }
 
+// 数组字段值更新
+function handleArrayUpdate(value: any[]) {
+  localValue.value = value
+  emit('update:modelValue', value)
+  emit('change', value)
+}
+
 // 异步加载选项
 onMounted(async () => {
   if (props.field.asyncOptions && props.formData) {
@@ -319,4 +339,15 @@ onMounted(async () => {
     }
   }
 })
+
+const arrayFieldRef = ref<InstanceType<typeof ArrayField>>()
+
+async function validateSubForm(): Promise<boolean> {
+  if (props.field.type === 'array' && arrayFieldRef.value) {
+    return arrayFieldRef.value.validateSubForms()
+  }
+  return true
+}
+
+defineExpose({ validateSubForm })
 </script>

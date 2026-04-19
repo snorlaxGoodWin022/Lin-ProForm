@@ -98,6 +98,15 @@ export async function validateField(
       }
     }
 
+    if (Array.isArray(value)) {
+      if (rule.min !== undefined && value.length < rule.min) {
+        return rule.message || `至少需要 ${rule.min} 项`
+      }
+      if (rule.max !== undefined && value.length > rule.max) {
+        return rule.message || `最多 ${rule.max} 项`
+      }
+    }
+
     // custom validator
     if (rule.validator) {
       try {

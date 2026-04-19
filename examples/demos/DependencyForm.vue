@@ -4,11 +4,11 @@
     <p class="demo-desc">通过表达式引擎和依赖图实现字段间的条件显示、禁用等联动效果。</p>
 
     <div class="demo-steps">
-      <h3>使用步骤</h3>
+      <h3>验证步骤</h3>
       <el-steps direction="vertical" :active="3">
-        <el-step title="配置依赖关系" description="在字段上设置 dependencies 数组，声明该字段依赖哪些其他字段" />
-        <el-step title="编写条件表达式" description="使用 visible 或 disabled 属性配置表达式，如 { $eq: ['type', 'person'] }" />
-        <el-step title="自动联动更新" description="当依赖字段值变化时，引擎自动按拓扑排序更新受影响字段的状态" />
+        <el-step title="切换类型" description="选择个人时显示身份证号字段，选择企业时显示营业执照字段" />
+        <el-step title="修改年龄" description="将年龄改为 17 岁以下，会自动出现监护人同意开关" />
+        <el-step title="提交验证" description="填写完成后提交，查看表单数据是否只包含可见字段的值" />
       </el-steps>
     </div>
 

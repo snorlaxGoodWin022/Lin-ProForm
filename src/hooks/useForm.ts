@@ -34,7 +34,8 @@ export function useForm(
     // 初始化表单数据和字段状态
     schema.value.fields.forEach((field) => {
       // 设置初始值
-      const value = initialValues[field.name] ?? field.value ?? field.defaultValue
+      const defaultVal = field.type === 'array' ? [] : undefined
+      const value = initialValues[field.name] ?? field.value ?? field.defaultValue ?? defaultVal
       formData[field.name] = value
 
       // 初始化字段状态
@@ -136,7 +137,8 @@ export function useForm(
   // 重置表单
   function resetFields() {
     schema.value.fields.forEach((field) => {
-      const value = initialValues[field.name] ?? field.value ?? field.defaultValue
+      const defaultVal = field.type === 'array' ? [] : undefined
+      const value = initialValues[field.name] ?? field.value ?? field.defaultValue ?? defaultVal
       formData[field.name] = value
     })
     updateAllFieldStates()

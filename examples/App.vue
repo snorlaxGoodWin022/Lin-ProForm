@@ -26,6 +26,10 @@
           <el-icon><CircleCheck /></el-icon>
           <span>自定义校验</span>
         </el-menu-item>
+        <el-menu-item index="array">
+          <el-icon><Plus /></el-icon>
+          <span>数组字段</span>
+        </el-menu-item>
       </el-menu>
     </el-aside>
 
@@ -37,11 +41,12 @@
 
 <script setup lang="ts">
 import { ref, type Component } from 'vue'
-import { Document, Connection, Search, CircleCheck } from '@element-plus/icons-vue'
+import { Document, Connection, Search, CircleCheck, Plus } from '@element-plus/icons-vue'
 import BasicForm from './demos/BasicForm.vue'
 import DependencyForm from './demos/DependencyForm.vue'
 import SearchFormDemo from './demos/SearchFormDemo.vue'
 import ValidationForm from './demos/ValidationForm.vue'
+import ArrayForm from './demos/ArrayForm.vue'
 
 const activeDemo = ref('basic')
 
@@ -50,6 +55,7 @@ const demoComponents: Record<string, Component> = {
   dependency: DependencyForm,
   search: SearchFormDemo,
   validation: ValidationForm,
+  array: ArrayForm,
 }
 
 function handleSelect(index: string) {
