@@ -1,67 +1,79 @@
 # CLAUDE.md
 
-本文件为 Claude Code (claude.ai/code) 在此代码仓库中工作时提供指导。
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## 项目概述
 
-这是一个基于 Vue.js 实现的 **DynamicForm (动态表单)** 引擎的文档/知识库仓库。涵盖：
+**ProForm** — 基于 Vue 3 + Element Plus + TypeScript 的动态表单组件库，以 npm 包形式发布。通过 JSON Schema 配置化生成表单，支持字段联动、自动校验、搜索表单折叠、数组字段（子表单嵌套）。
 
-- 表单引擎开发经验的面试准备材料
-- 完整的 Vue.js 组件实现示例
-- 基于 JSON Schema 的表单架构设计模式
+## 常用命令
 
-## 架构概览
-
-DynamicForm 系统由三层组成：
-
-1. **控件库 (底层控件库)** - 基础表单组件（Input、Select、DatePicker 等），具有统一的 props 接口
-2. **渲染引擎 (渲染引擎)** - 解析 JSON Schema，处理布局、验证和递归渲染
-3. **业务层 (业务层)** - 预构建的模板和配置工具
-
-### 核心组件
-
-| 组件 | 用途 |
-|-----------|---------|
-| `DynamicForm.vue` | 主表单组件，管理表单状态和依赖关系图 |
-| `FormField.vue` | 字段渲染器，将字段类型映射到实际 UI 组件 |
-| `ArrayField.vue` | 处理动态数组字段，支持添加/删除功能 |
-| `FieldGraph.js` | 基于 DAG 的依赖关系管理，支持拓扑排序 |
-| `ExpressionEngine.js` | 评估条件表达式（$and、$or、$eq 等） |
-
-### Schema Structure
-
-```json
-{
-  "fields": [{
-    "name": "fieldName",
-    "type": "input|select|date|number|switch|radio|checkbox|array",
-    "label": "Display Label",
-    "rules": ["required", "email", "phone", "idCard"],
-    "props": {},
-    "dependencies": ["otherField"],
-    "visible": { "$eq": ["otherField", "value"] },
-    "disabled": { "$or": [...] }
-  }]
-}
+```bash
+pnpm install          # 安装依赖
+pnpm dev              # 启动开发服务器（examples 演示页，访问 index.html）
+pnpm build:lib        # 构建库产物（输出到 dist/，含 ESM + UMD + 类型声明）
+pnpm build            # 类型检查 + 构建库
+pnpm type-check       # 仅 vue-tsc 类型检查
 ```
 
-## 关键模式
+无测试框架配置，项目当前没有单元测试。
 
-### 字段依赖管理
-- 使用 DAG（有向无环图）跟踪字段依赖关系
-- 拓扑排序确保正确的更新顺序（A→B→C→D 链）
-- 循环检测防止无限循环
-- 带防抖的批量更新以提升性能
+## 架构
 
-### 性能优化
-- 表达式结果缓存
-- 剪枝未更改的字段子树
-- 50+ 字段表单的虚拟滚动
-- 条件字段使用 `v-if` 而非 `v-show`
-- 使用 AbortController 取消过期的异步验证
+这是一个 **Vite 库模式** 项目，入口 `src/index.ts`，通过 `vite.config.ts` 中 `mode === 'lib'` 切换库构建配置。外部化 `vue` 和 `element-plus`，使用 `vite-plugin-dts` 生成类型声明。
 
-### 验证系统
-- 预设规则：`required`、`email`、`phone`、`idCard`
-- 可访问完整 formData 的自定义验证器函数
-- 返回 Promise 的异步验证器
-- 可配置的验证时机：onChange、onBlur、onSubmit
+路径别名：`@/` → `src/`
+
+### 源码结构
+
+```
+src/
+├── index.ts              # 库入口，导出组件/hooks/工具/类型，含 Vue 插件 install
+├── types/index.ts        # 所有 TypeScript 类型定义
+├── hooks/useForm.ts      # 核心 composable：表单状态、依赖图、表达式求值、校验
+├── utils/
+│   ├── expression.ts     # ExpressionEngine：$eq/$ne/$gt/$in/$and/$or/$not/$empty 等表达式求值
+│   ├── rules.ts          # 预设校验规则（required/email/phone/idCard/url/integer/number）+ parseRules
+│   └── formatter.ts      # 格式化工具（日期/金额/枚举/手机号脱敏等）
+├── components/
+│   ├── ProForm/
+│   │   ├── index.vue     # 主表单组件，消费 useForm，渲染 el-form + el-row/col + FormField 列表
+│   │   ├── FormField.vue # 字段渲染器：按 type 分发到对应 Element Plus 组件，处理 options/校验规则
+│   │   └── ArrayField.vue # 数组字段：动态增删子表单项，递归嵌入 ProForm
+│   └── SearchForm/
+│       └── index.vue     # 搜索表单：inline 布局 + 折叠/展开 + 搜索/重置
+examples/
+├── main.ts               # 开发服务入口
+├── App.vue               # 侧边栏导航演示页
+└── demos/                # 5 个演示：BasicForm / DependencyForm / SearchForm / Validation / ArrayForm
+```
+
+### 数据流
+
+1. 用户传入 `FormSchema`（JSON 配置）给 `<ProForm>`
+2. `useForm` composable 初始化：构建依赖图（BFS 遍历）→ 初始化 `formData`（reactive）→ 计算所有字段 visible/disabled 状态
+3. `FormField` 按字段 `type` 渲染对应 Element Plus 控件，值变更通过 `v-model` 双向绑定到 `formData`
+4. 字段值变化 → `useForm.setFieldValue` → 沿依赖图 BFS 更新受影响字段的 visible/disabled
+5. 提交时：`el-form.validate()` + ArrayField 递归校验子表单
+
+### 关键设计
+
+- **表达式引擎**：`ExpressionEngine` 类，无状态求值，支持嵌套逻辑组合。`visible`/`disabled` 字段接受 `Expression` 对象
+- **依赖图**：`Map<string, Set<string>>`，BFS 拓扑遍历更新受影响字段
+- **校验规则**：字符串预设名（`'required'`）或 `CustomValidationRule` 对象，`parseRules` 统一转换。不可见字段跳过校验
+- **ArrayField 递归**：数组项内嵌完整 `ProForm` 实例，通过 `validateSubForms` 递归校验，`__id` 追踪项身份
+
+### Schema 核心类型
+
+- `FormSchema` → `{ fields: FieldSchema[], labelWidth, labelPosition, gutter, ... }`
+- `FieldSchema` → `{ name, type, label, rules, visible, disabled, dependencies, options, asyncOptions, itemSchema, ... }`
+- `SearchSchema` extends `FormSchema`，增加 `collapse`/`collapseRows` 折叠配置
+- `Expression` → `{ $eq/$ne/$gt/$gte/$lt/$lte/$in/$nin: [field, value], $and/$or: Expression[], $not: Expression, $empty/$notEmpty: field }`
+
+### 组件暴露的实例方法
+
+ProForm 通过 `defineExpose` 暴露：`validate`, `resetFields`, `getValues`, `setValues`, `clearValidate`, `validateField`
+
+### 构建产物
+
+`dist/` 下输出：`pro-form.js`（ESM）、`pro-form.umd.cjs`（UMD）、`style.css`、`index.d.ts`（类型）
